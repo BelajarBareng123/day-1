@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kuis Huruf Jepang LENGKAP - 2 Poin Per Soal</title>
+    <style>
+        body { 
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; 
+            /* PERBAIKAN: Background dirubah kembali ke Biru Mix Gelap (Dark Blue Gradient) */
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f2d4a 100%);
+            background-attachment: fixed;
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            min-height: 100vh; 
+            margin: 0; 
+            padding: 20px; 
+            box-sizing: border-box; 
+        }
+
+        /* ANIMASI: Membuat gerakan mengambang naik turun secara halus */
+        @keyframes floatAnimation {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0px); }
+        }
+
+        /* CARD: Menggunakan animasi otomatis dan efek interaksi hover */
+        .card { 
+            background: #ffffff;
+            border: 2px solid #00acc1;
+            padding: 30px 25px; 
+            border-radius: 24px; 
+            width: 100%; 
+            max-width: 420px; 
+            text-align: center; 
+            color: #333333;
+            box-shadow: 0 15px 35px rgba(0, 172, 193, 0.15);
+            
+            /* Memicu animasi mengambang sejak awal */
+            animation: floatAnimation 4s ease-in-out infinite;
+            /* Transisi smooth saat di-hover atau saat warna shadow berubah */
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* EFEK HOVER: Saat didekati mouse, card terangkat sedikit dan bayangan menjauh */
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 25px 45px rgba(0, 172, 193, 0.3);
+        }
+
+        /* DYNAMIC GLOW SHADOW: Mengubah warna pendaran di akhir kuis */
+        .card.pass-glow {
+            border-color: #4caf50;
+            box-shadow: 0 20px 50px rgba(76, 175, 80, 0.35);
+        }
+        .card.pass-glow:hover {
+            box-shadow: 0 30px 60px rgba(76, 175, 80, 0.5);
+        }
+
+        .card.fail-glow {
+            border-color: #f44336;
+            box-shadow: 0 20px 50px rgba(244, 67, 54, 0.35);
+        }
+        .card.fail-glow:hover {
+            box-shadow: 0 30px 60px rgba(244, 67, 54, 0.5);
+        }
+
+        h3 { margin-top: 0; font-size: 24px; color: #00838f; letter-spacing: 0.5px; }
+
+        .input-group { margin-bottom: 20px; }
+        .input-group input {
+            width: 100%; padding: 14px 20px; font-size: 16px; border-radius: 12px;
+            border: 2px solid #b2ebf2; background: #f9f9f9;
+            color: #333333; outline: none; box-sizing: border-box; transition: all 0.2s ease;
+        }
+        .input-group input:focus { border-color: #00acc1; box-shadow: 0 0 10px rgba(0, 172, 193, 0.2); }
+
+        .timer-container {
+            background: #fff3e0; padding: 6px 16px; border-radius: 20px;
+            font-weight: bold; font-size: 16px; color: #e65100; display: inline-flex;
+            align-items: center; gap: 5px; margin-bottom: 10px; border: 1px solid #ffe0b2;
+        }
+
+        .current-mode-badge {
+            background: #00acc1; color: white; padding: 6px 16px; border-radius: 30px;
+            font-size: 13px; font-weight: bold; display: inline-block; margin-bottom: 15px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15); letter-spacing: 1px;
+        }
+
+        .score-badge { 
+            display: flex; justify-content: center; margin: 10px 0 20px 0; 
+            font-weight: 600; color: #006064; font-size: 14px; 
+            background: #e0f7fa; padding: 8px 12px; border-radius: 10px;
+            border: 1px solid #b2ebf2;
+        }
+
+        .char { 
+            font-size: 72px; font-weight: bold; margin: 15px 0 20px 0; color: #006064; 
+            background: #f5f5f5; padding: 20px 15px; border-radius: 18px; 
+            border: 2px dashed #00acc1; min-height: 100px; 
+            display: flex; justify-content: center; align-items: center;
+        }
+
+        .options-container {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .option-btn {
+            background: #ffffff; color: #333333; border: 2px solid #b2ebf2;
+            padding: 14px 20px; border-radius: 12px; font-size: 18px; font-weight: 500;
+            cursor: pointer; text-align: center; transition: all 0.2s ease;
+            box-shadow: 0 3px 6px rgba(0,0,0,0.05); width: 100%; box-sizing: border-box;
+        }
+        .option-btn:hover:not(:disabled) { background: #e0f7fa; border-color: #00acc1; transform: translateY(-2px); }
+        .option-btn:disabled { opacity: 0.8; cursor: not-allowed; }
+
+        .option-btn.correct { background: #c8e6c9 !important; border-color: #4caf50 !important; color: #2e7d32 !important; font-weight: bold; }
+        .option-btn.wrong { background: #ffcdd2 !important; border-color: #f44336 !important; color: #c62828 !important; font-weight: bold; }
+
+        .feedback-box { font-size: 18px; font-weight: bold; min-height: 24px; margin-top: 10px; }
+        .text-pass { color: #2e7d32; }
+        .text-fail { color: #c62828; }
+
+        .screen-section { display: none; padding: 10px 0; }
+        .status-badge { font-size: 26px; font-weight: 800; letter-spacing: 1px; margin-bottom: 5px; }
+        .final-score { font-size: 64px; font-weight: 900; margin: 5px 0 10px 0; color: #00838f; }
+
+        .detail-report {
+            background: #f5f5f5; border-radius: 12px; padding: 15px; margin: 15px 0; font-size: 14px; text-align: left;
+            border: 1px solid #e0e0e0;
+        }
+        .detail-line { display: flex; justify-content: space-between; margin: 6px 0; color: #424242; }
+
+        .action-btn { 
+            background: #00acc1; color: white; border: none; padding: 14px 25px; 
+            font-size: 16px; font-weight: bold; border-radius: 12px; cursor: pointer; 
+            width: 100%; margin-top: 10px; box-shadow: 0 4px 12px rgba(0, 172, 193, 0.3);
+            transition: all 0.2s;
+        }
+        .action-btn:hover { background: #00838f; transform: translateY(-2px); }
+    </style>
+</head>
+<body>
+<div class="card" id="main-card">
+    
+    <!-- LAYAR 1: Input Nama -->
+    <div id="form-view">
+        <h3>Ujian Huruf Jepang Lengkap 📝</h3>
+        <p style="color: #666666; font-size: 14px; margin-bottom: 20px;">
+            Membaca 46 karakter Hiragana & 46 karakter Katakana (Total 92 Soal). Setiap jawaban benar berbobot <b>2 poin</b>.
+        </p>
+        <div class="input-group">
+            <input type="text" id="username-input" placeholder="Masukkan nama kamu..." autocomplete="off">
+        </div>
+        <button class="action-btn" onclick="mulaiKuis()">Mulai Ujian Huruf 🚀</button>
+    </div>
+
+    <!-- LAYAR 2: Area Pertanyaan -->
+    <div id="game-view" style="display: none;">
+        <h3>Kuis Tebak Huruf</h3>
+        
+        <div class="timer-container" id="timer-box">⏱️ <span id="timer">60:00</span></div>
+        <br>
+        <div class="current-mode-badge" id="mode-badge">SESI 1: HIRAGANA</div>
+        
+        <div class="score-badge">
+            <div>Soal ke: <span id="soal-ke">1</span> / 46</div>
+        </div>
+
+        <div class="char" id="display_word">-</div>
+        <div class="options-container" id="options-box"></div>
+        <div class="feedback-box" id="feedback-text"></div>
+    </div>
+
+    <!-- LAYAR JEDA (TOMBOL SELANJUTNYA) -->
+    <div id="break-view" class="screen-section">
+        <div class="status-badge text-pass">SESI 1 SELESAI</div>
+        <p style="color: #666666; margin: 10px 0 20px 0;">Sesi tebak huruf Hiragana (46 Karakter) telah berakhir.</p>
+        
+        <div class="detail-report">
+            <div class="detail-line"><span>Nama Peserta:</span><span id="break-nama" style="font-weight:bold;">-</span></div>
+            <div class="detail-line"><span>Benar Hiragana:</span><span id="break-hira-score" style="color: #2e7d32; font-weight:bold;">0 / 46</span></div>
+            <div class="detail-line"><span>Status Sesi 1:</span><span id="break-waktu-status" style="font-weight:bold; color: #e65100;">-</span></div>
+        </div>
+        <p style="font-size: 14px; color: #555; margin: 15px 0;">Silakan istirahat sejenak. Klik tombol di bawah jika sudah siap melanjutkan ke <b>Sesi 2: Katakana</b>.</p>
+        <button class="action-btn" onclick="lanjutKeKatakana()">Lanjut ke Sesi Katakana ➡️</button>
+    </div>
+
+    <!-- LAYAR 3: Skor Akhir -->
+    <div id="result-view" class="screen-section">
+        <div class="status-badge" id="status-text">SELESAI</div>
+        <p style="color: #666666; margin: 5px 0 0 0;">Total Skor Akhir Ujian Huruf:</p>
+        <div class="final-score" id="final-skor">0</div>
+        
+        <div class="detail-report">
+            <div class="detail-line"><span>Nama Peserta:</span><span id="rep-nama" style="font-weight:bold;">-</span></div>
+            <div class="detail-line"><span>Benar Sesi Hiragana:</span><span id="rep-hira" style="color: #2e7d32; font-weight:bold;">0 / 46</span></div>
+            <div class="detail-line"><span>Benar Sesi Katakana:</span><span id="rep-kata" style="color: #2e7d32; font-weight:bold;">0 / 46</span></div>
+            <div class="detail-line" style="border-top: 1px dashed #ccc; padding-top: 6px; margin-top: 6px;">
+                <span>Total Nilai Akhir:</span><span id="rep-poin" style="font-weight:bold; color:#00838f;">0 Poin</span>
+            </div>
+            <div class="detail-line"><span>Syarat Kelulusan:</span><span style="font-weight:bold; color:#e65100;">Minimal 130 Poin (Maks 184)</span></div>
+        </div>
+
+        <button class="action-btn" onclick="restartKuis()">Ulangi Ujian Huruf 🔄</button>
+    </div>
+</div>
+
+<script>
+    // JavaScript code remains exactly the same...
+    const hiraData = [
+        { q: "あ", a: "a", fake: ["i", "u", "e"] }, { q: "い", a: "i", fake: ["a", "u", "o"] },
+        { q: "う", a: "u", fake: ["o", "a", "e"] }, { q: "え", a: "e", fake: ["i", "u", "o"] },
+        { q: "お", a: "o", fake: ["a", "u", "e"] }, { q: "か", a: "ka", fake: ["ki", "ku", "ko"] },
+        { q: "き", a: "ki", fake: ["ka", "ku", "ke"] }, { q: "く", a: "ku", fake: ["ka", "ke", "ko"] },
+        { q: "け", a: "ke", fake: ["ki", "ku", "ko"] }, { q: "こ", a: "ko", fake: ["ka", "ki", "ke"] },
+        { q: "さ", a: "sa", fake: ["shi", "su", "se"] }, { q: "し", a: "shi", fake: ["sa", "su", "so"] },
+        { q: "す", a: "su", fake: ["sa", "se", "so"] }, { q: "せ", a: "se", fake: ["sa", "shi", "so"] },
+        { q: "そ", a: "so", fake: ["sa", "shi", "su"] }, { q: "た", a: "ta", fake: ["chi", "tsu", "te"] },
+        { q: "ち", a: "chi", fake: ["ta", "tsu", "to"] }, { q: "つ", a: "tsu", fake: ["ta", "chi", "te"] },
+        { q: "て", a: "te", fake: ["ta", "chi", "to"] }, { q: "と", a: "to", fake: ["ta", "te", "tsu"] },
+        { q: "な", a: "na", fake: ["ni", "nu", "ne"] }, { q: "に", a: "ni", fake: ["na", "nu", "no"] },
+        { q: "ぬ", a: "nu", fake: ["na", "ne", "no"] }, { q: "ね", a: "ne", fake: ["na", "ni", "no"] },
+        { q: "の", a: "no", fake: ["na", "ni", "nu"] }, { q: "は", a: "ha", fake: ["hi", "fu", "he"] },
+        { q: "ひ", a: "hi", fake: ["ha", "fu", "ho"] }, { q: "ふ", a: "fu", fake: ["ha", "he", "ho"] },
+        { q: "へ", a: "he", fake: ["ha", "hi", "ho"] }, { q: "ほ", a: "ho", fake: ["ha", "hi", "he"] },
+        { q: "ま", a: "ma", fake: ["mi", "mu", "me"] }, { q: "み", a: "mi", fake: ["ma", "mu", "mo"] },
+        { q: "む", a: "mu", fake: ["ma", "me", "mo"] }, { q: "め", a: "me", fake: ["ma", "mi", "mo"] },
+        { q: "も", a: "mo", fake: ["ma", "mi", "mu"] }, { q: "や", a: "ya", fake: ["yu", "yo", "wa"] },
+        { q: "ゆ", a: "yu", fake: ["ya", "yo", "wo"] }, { q: "よ", a: "yo", fake: ["ya", "yu", "wa"] },
+        { q: "ら", a: "ra", fake: ["ri", "ru", "re"] }, { q: "り", a: "ri", fake: ["ra", "ru", "ro"] },
+        { q: "る", a: "ru", fake: ["ra", "re", "ro"] }, { q: "れ", a: "re", fake: ["ra", "ri", "ro"] },
+        { q: "ろ", a: "ro", fake: ["ra", "ri", "ru"] }, { q: "わ", a: "wa", fake: ["wo", "n", "ha"] },
+        { q: "を", a: "wo", fake: ["wa", "o", "n"] },  { q: "ん", a: "n", fake: ["wa", "wo", "mu"] }
+    ];
+
+    const kataData = [
+        { q: "ア", a: "a", fake: ["イ", "ウ", "エ"] }, { q: "イ", a: "i", fake: ["ア", "ウ", "オ"] },
+        { q: "ウ", a: "u", fake: ["オ", "ア", "エ"] }, { q: "エ", a: "e", fake: ["イ", "ウ", "オ"] },
+        { q: "オ", a: "o", fake: ["ア", "ウ", "エ"] }, { q: "カ", a: "ka", fake: ["キ", "ク", "ケ"] },
+        { q: "キ", a: "ki", fake: ["カ", "ク", "コ"] }, { q: "ク", a: "ku", fake: ["カ", "ケ", "コ"] },
+        { q: "ケ", a: "ke", fake: ["キ", "ク", "コ"] }, { q: "コ", a: "ko", fake: ["カ", "キ", "ケ"] },
+        { q: "サ", a: "sa", fake: ["シ", "ス", "セ"] }, { q: "シ", a: "shi", fake: ["サ", "ス", "ソ"] },
+        { q: "ス", a: "su", fake: ["サ", "セ", "ソ"] }, { q: "セ", a: "se", fake: ["サ", "シ", "ソ"] },
+        { q: "ソ", a: "so", fake: ["サ", "シ", "ス"] }, { q: "タ", a: "ta", fake: ["チ", "ツ", "テ"] },
+        { q: "チ", a: "chi", fake: ["タ", "ツ", "ト"] }, { q: "ツ", a: "tsu", fake: ["タ", "チ", "テ"] },
+        { q: "テ", a: "te", fake: ["タ", "チ", "ト"] }, { q: "ト", a: "to", fake: ["タ", "テ", "ツ"] },
+        { q: "ナ", a: "na", fake: ["ニ", "ヌ", "ネ"] }, { q: "ニ", a: "ni", fake: ["na", "nu", "no"] },
+        { q: "ヌ", a: "nu", fake: ["ナ", "ネ", "ノ"] }, { q: "ネ", a: "ne", fake: ["na", "ni", "no"] },
+        { q: "ノ", a: "no", fake: ["na", "ni", "nu"] }, { q: "ハ", a: "ha", fake: ["ヒ", "フ", "ヘ"] },
+        { q: "ヒ", a: "hi", fake: ["ha", "fu", "ho"] }, { q: "フ", a: "fu", fake: ["ha", "he", "ho"] },
+        { q: "ヘ", a: "he", fake: ["ha", "hi", "ho"] }, { q: "ホ", a: "ho", fake: ["ha", "hi", "he"] },
+        { q: "マ", a: "ma", fake: ["ミ", "ム", "メ"] }, { q: "ミ", a: "mi", fake: ["ма", "му", "мо"] },
+        { q: "ム", a: "mu", fake: ["マ", "メ", "モ"] }, { q: "メ", a: "me", fake: ["マ", "ミ", "мо"] },
+        { q: "モ", a: "mo", fake: ["マ", "mi", "ム"] }, { q: "ヤ", a: "ya", fake: ["ユ", "ヨ", "ワ"] },
+        { q: "ユ", a: "yu", fake: ["ヤ", "ヨ", "ヲ"] }, { q: "よ", a: "yo", fake: ["ヤ", "ユ", "ワ"] },
+        { q: "ラ", a: "ra", fake: ["リ", "ル", "レ"] }, { q: "リ", a: "ri", fake: ["ラ", "ru", "ロ"] },
+        { q: "ル", a: "ru", fake: ["ラ", "レ", "ロ"] }, { q: "レ", a: "re", fake: ["ラ", "リ", "ロ"] },
+        { q: "ロ", a: "ro", fake: ["ラ", "リ", "ル"] }, { q: "ワ", a: "wa", fake: ["ヲ", "ン", "ハ"] },
+        { q: "ヲ", a: "wo", fake: ["ワ", "オ", "ン"] }, { q: "ン", a: "n", fake: ["ワ", "ヲ", "マ"] }
+    ];
+
+    let currentMode = 'hira'; 
+    let activePool = [];
+    let currentIndex = 0;
+    let benarHira = 0;
+    let benarKata = 0;
+    let canClick = true;
+    let namaPeserta = "";
+    let timeRemaining = 900; 
+    let timerInterval = null;
+    let hiraWaktuHabisStatus = false;
+
+    function mulaiKuis() {
+        const input = document.getElementById('username-input').value.trim();
+        if (input === "") {
+            alert("Harap isi nama kamu dulu sebelum ujian!");
+            return;
+        }
+        namaPeserta = input;
+        currentMode = 'hira';
+        benarHira = 0;
+        benarKata = 0;
+        hiraWaktuHabisStatus = false;
+        
+        document.getElementById('main-card').className = 'card';
+        document.getElementById('form-view').style.display = 'none';
+        setupSesi();
+    }
+
+    function setupSesi() {
+        currentIndex = 0;
+        document.getElementById('game-view').style.display = 'block';
+        
+        if (currentMode === 'hira') {
+            document.getElementById('mode-badge').innerText = "SESI 1: HIRAGANA";
+            document.getElementById('mode-badge').style.background = '#00acc1';
+            activePool = [...hiraData];
+        } else {
+            document.getElementById('mode-badge').innerText = "SESI 2: KATAKANA";
+            document.getElementById('mode-badge').style.background = '#e11d48';
+            activePool = [...kataData];
+        }
+        
+        activePool.sort(() => Math.random() - 0.5);
+        startTimerForSesi();
+        tampilkanSoal();
+    }
+
+    function startTimerForSesi() {
+        clearInterval(timerInterval);
+        timeRemaining = 900; 
+        updateTimerDisplay();
+        
+        timerInterval = setInterval(() => {
+            timeRemaining--;
+            updateTimerDisplay();
+            
+            if (timeRemaining <= 0) {
+                clearInterval(timerInterval);
+                tanganiWaktuHabisSesi(); 
+            }
+        }, 1000);
+    }
+
+    function updateTimerDisplay() {
+        const minutes = Math.floor(timeRemaining / 60);
+        const seconds = timeRemaining % 60;
+        document.getElementById('timer').innerText = 
+            `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+    }
+
+    function tampilkanSoal() {
+        if (currentIndex >= activePool.length) {
+            clearInterval(timerInterval);
+            pindahKeLayarJedaAtauSelesai();
+            return;
+        }
+
+        canClick = true;
+        document.getElementById('soal-ke').innerText = currentIndex + 1;
+        document.getElementById('feedback-text').innerText = "";
+
+        const soalSekarang = activePool[currentIndex];
+        document.getElementById('display_word').innerText = soalSekarang.q;
+
+        let opsiJawaban = [soalSekarang.a, ...soalSekarang.fake];
+        opsiJawaban.sort(() => Math.random() - 0.5);
+
+        const boxOpsi = document.getElementById('options-box');
+        boxOpsi.innerHTML = "";
+
+        opsiJawaban.forEach(opsi => {
+            const btn = document.createElement('button');
+            btn.className = "option-btn";
+            btn.innerText = opsi;
+            btn.onclick = () => verifikasiJawaban(btn, opsi, soalSekarang.a);
+            boxOpsi.appendChild(btn);
+        });
+    }
+
+    function verifikasiJawaban(tombolDiklik, jawabanUser, kunciBenar) {
+        if (!canClick) return;
+        canClick = false;
+
+        const boxOpsi = document.getElementById('options-box');
+        const semuaTombol = boxOpsi.getElementsByClassName('option-btn');
+        const feedback = document.getElementById('feedback-text');
+
+        if (jawabanUser === kunciBenar) {
+            tombolDiklik.classList.add('correct');
+            feedback.innerText = "BENAR! 🎉 (+2 Poin)";
+            feedback.className = "feedback-box text-pass";
+            if (currentMode === 'hira') benarHira++; else benarKata++;
+        } else {
+            tombolDiklik.classList.add('wrong');
+            feedback.innerText = "SALAH!";
+            feedback.className = "feedback-box text-fail";
+
+            for (let btn of semuaTombol) {
+                if (btn.innerText === kunciBenar) {
+                    btn.classList.add('correct');
+                }
+            }
+        }
+
+        currentIndex++;
+        setTimeout(tampilkanSoal, 300);
+    }
+
+    function tanganiWaktuHabisSesi() {
+        canClick = false;
+        if (currentMode === 'hira') {
+            hiraWaktuHabisStatus = true;
+            pindahKeLayarJedaAtauSelesai();
+        } else {
+            selesaiKuisTotal();
+        }
+    }
+
+    function pindahKeLayarJedaAtauSelesai() {
+        if (currentMode === 'hira') {
+            document.getElementById('game-view').style.display = 'none';
+            document.getElementById('break-view').style.display = 'block';
+            
+            document.getElementById('break-nama').innerText = namaPeserta;
+            document.getElementById('break-hira-score').innerText = `${benarHira} / 46 Huruf`;
+            document.getElementById('break-waktu-status').innerText = hiraWaktuHabisStatus ? "Waktu Habis" : "Selesai Tepat Waktu";
+        } else {
+            selesaiKuisTotal();
+        }
+    }
+
+    function lanjutKeKatakana() {
+        document.getElementById('break-view').style.display = 'none';
+        currentMode = 'kata';
+        setupSesi();
+    }
+
+    function selesaiKuisTotal() {
+        clearInterval(timerInterval);
+        document.getElementById('game-view').style.display = 'none';
+        document.getElementById('result-view').style.display = 'block';
+
+        let totalBenar = benarHira + benarKata;
+        let kalkulasiSkor = totalBenar * 2; 
+
+        document.getElementById('final-skor').innerText = kalkulasiSkor;
+        document.getElementById('rep-nama').innerText = namaPeserta;
+        document.getElementById('rep-hira').innerText = `${benarHira} / 46`;
+        document.getElementById('rep-kata').innerText = `${benarKata} / 46`;
+        document.getElementById('rep-poin').innerText = `${kalkulasiSkor} Poin`;
+
+        const statusText = document.getElementById('status-text');
+        const cardUtama = document.getElementById('main-card');
+
+        if (kalkulasiSkor >= 130) {
+            statusText.innerText = "LULUS UJIAN 🎉";
+            statusText.className = "status-badge text-pass";
+            cardUtama.className = "card pass-glow"; 
+        } else {
+            statusText.innerText = "TIDAK LULUS ❌";
+            statusText.className = "status-badge text-fail";
+            cardUtama.className = "card fail-glow"; 
+        }
+    }
+
+    function restartKuis() {
+        clearInterval(timerInterval);
+        document.getElementById('main-card').className = 'card'; 
+        document.getElementById('username-input').value = "";
+        document.getElementById('form-view').style.display = 'block';
+        document.getElementById('result-view').style.display = 'none';
+        document.getElementById('break-view').style.display = 'none';
+    }
+</script>
+</body>
+</html>
